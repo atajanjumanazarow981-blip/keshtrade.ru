@@ -1,0 +1,2886 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>KeshTrade — TMT / USD Index</title>
+  <style>
+    :root {
+      --bg-deep: #0b0f19;
+      --bg-card: #131926;
+      --bg-card-hover: #1a2234;
+      --bg-chart: #070c18;
+      --border-subtle: #1f2937;
+      --accent-blue: #3b82f6;
+      --accent-blue-bright: #4f8ef7;
+      --accent-blue-glow: rgba(59, 130, 246, 0.35);
+      --accent-green: #22c55e;
+      --accent-green-dark: #16a34a;
+      --accent-green-glow: rgba(34, 197, 94, 0.35);
+      --accent-red: #ef4444;
+      --accent-red-dark: #dc2626;
+      --accent-red-glow: rgba(239, 68, 68, 0.35);
+      --accent-amber: #f59e0b;
+      --accent-cyan: #06b6d4;
+      --text-white: #f9fafb;
+      --text-muted: #9ca3af;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-deep);
+      color: var(--text-white);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 12px 12px 96px;
+      overflow-x: hidden;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ============================
+       Mobile Container
+    ============================ */
+    .app-container {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+    }
+
+    /* ============================
+       Header
+    ============================ */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 2px;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #3b82f6 0%, #22c55e 100%);
+      box-shadow: 0 4px 16px rgba(34, 197, 94, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      display: flex;
+    }
+
+    .brand-name .kesh {
+      color: var(--text-white);
+    }
+
+    .brand-name .trade {
+      background: linear-gradient(135deg, #38bdf8 0%, #22c55e 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 10px rgba(34, 197, 94, 0.35));
+    }
+
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 5px 12px 5px 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-white);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      max-width: 210px;
+    }
+
+    .user-pill:hover {
+      background-color: var(--bg-card-hover);
+      border-color: #374151;
+    }
+
+    .user-pill-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      line-height: 1.15;
+      min-width: 0;
+    }
+
+    .user-pill-name {
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 120px;
+    }
+
+    .user-pill-id {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .user-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: #042f2e;
+      flex-shrink: 0;
+    }
+
+    .switch-chevron {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-left: 1px;
+      flex-shrink: 0;
+    }
+
+    /* ============================
+       Bottom Navigation
+    ============================ */
+    .bottom-nav {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 440px;
+      background: rgba(19, 25, 38, 0.94);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 18px;
+      padding: 6px;
+      display: flex;
+      gap: 6px;
+      z-index: 40;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+
+    .nav-tab {
+      flex: 1;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 13px;
+      padding: 11px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .nav-tab.active {
+      background: rgba(59, 130, 246, 0.16);
+      color: #60a5fa;
+      border-color: rgba(59, 130, 246, 0.4);
+    }
+
+    .nav-badge {
+      background: var(--accent-red);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      min-width: 19px;
+      height: 19px;
+      padding: 0 5px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.6);
+    }
+
+    /* ============================
+       Tab Views
+    ============================ */
+    .tab-view {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* ============================
+       Balance Card
+    ============================ */
+    .balance-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .balance-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .balance-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+    }
+
+    .balance-value-row {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+    }
+
+    .balance-value {
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--accent-green);
+      line-height: 1.15;
+      letter-spacing: -0.3px;
+      white-space: nowrap;
+    }
+
+    .balance-currency {
+      font-size: 13px;
+      font-weight: 700;
+      color: #16a34a;
+    }
+
+    .balance-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .withdraw-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      color: #60a5fa;
+      border-radius: 11px;
+      padding: 8px 13px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .withdraw-btn:hover {
+      background: rgba(59, 130, 246, 0.24);
+      border-color: var(--accent-blue);
+    }
+
+    .account-badge {
+      background-color: #1a2234;
+      border: 1px solid #263147;
+      border-radius: 10px;
+      padding: 5px 9px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #e5e7eb;
+    }
+
+    .account-badge.owner {
+      border-color: rgba(245, 158, 11, 0.5);
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), #1a2234);
+      color: #fbbf24;
+    }
+
+    .account-badge.cashier {
+      border-color: rgba(6, 182, 212, 0.5);
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.16), #1a2234);
+      color: #22d3ee;
+    }
+
+    .role-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.35px;
+      margin-left: 5px;
+      vertical-align: middle;
+    }
+
+    .role-badge.owner {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+    }
+
+    .role-badge.cashier {
+      background: rgba(6, 182, 212, 0.18);
+      color: #22d3ee;
+      border: 1px solid rgba(6, 182, 212, 0.5);
+    }
+
+    .role-badge.user {
+      background: rgba(156, 163, 175, 0.12);
+      color: var(--text-muted);
+      border: 1px solid rgba(156, 163, 175, 0.25);
+    }
+
+    /* ============================
+       Market Row & Chart
+    ============================ */
+    .market-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .market-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .pulse-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background-color: var(--accent-green);
+      box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+      70% { box-shadow: 0 0 0 7px rgba(34, 197, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+    }
+
+    .profit-pill {
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid rgba(59, 130, 246, 0.5);
+      color: #60a5fa;
+      border-radius: 12px;
+      padding: 8px 13px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .chart-wrapper {
+      position: relative;
+      width: 100%;
+      height: 270px;
+      background-color: var(--bg-chart);
+      border: 1px solid #172236;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow:
+        inset 0 0 42px rgba(37, 99, 235, 0.16),
+        0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    #liveChart {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .price-badge {
+      position: absolute;
+      right: 10px;
+      transform: translateY(-50%);
+      background: linear-gradient(135deg, #4f8ef7 0%, #2563eb 100%);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 9px;
+      box-shadow: 0 0 16px rgba(59, 130, 246, 0.7);
+      pointer-events: none;
+      transition: top 0.25s ease-out;
+      z-index: 3;
+    }
+
+    .trade-timer-pill {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(19, 25, 38, 0.92);
+      border: 1px solid rgba(59, 130, 246, 0.5);
+      border-radius: 10px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #f9fafb;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      z-index: 4;
+      backdrop-filter: blur(6px);
+    }
+
+    .trade-timer-pill.active {
+      display: inline-flex;
+    }
+
+    .timer-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    /* ============================
+       Bet Amount Section
+    ============================ */
+    .amount-section {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .amount-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .amount-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+    }
+
+    .amount-selected {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-white);
+    }
+
+    .bet-input-wrap {
+      display: flex;
+      align-items: center;
+      background: #0b0f19;
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 13px;
+      padding: 4px 6px 4px 12px;
+      gap: 8px;
+      transition: border-color 0.18s ease;
+    }
+
+    .bet-input-wrap:focus-within {
+      border-color: var(--accent-blue);
+    }
+
+    .bet-input-wrap.invalid {
+      border-color: var(--accent-red);
+    }
+
+    .bet-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-white);
+      font-size: 16px;
+      font-weight: 800;
+      padding: 8px 0;
+      width: 100%;
+    }
+
+    .bet-currency-tag {
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      color: #60a5fa;
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .bet-step-btn {
+      background: #1a2234;
+      border: 1px solid #263147;
+      color: var(--text-white);
+      border-radius: 9px;
+      width: 34px;
+      height: 34px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .bet-step-btn:hover {
+      background: #232d45;
+    }
+
+    .bet-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .bet-hint.error {
+      color: #f87171;
+    }
+
+    .amount-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .amount-btn {
+      background-color: #0b0f19;
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      color: var(--text-white);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 11px 6px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .amount-btn:hover {
+      background-color: var(--bg-card-hover);
+      border-color: #374151;
+    }
+
+    .amount-btn.active {
+      background: rgba(59, 130, 246, 0.14);
+      border: 1.5px solid var(--accent-blue);
+      color: #60a5fa;
+      box-shadow: 0 0 14px var(--accent-blue-glow);
+    }
+
+    /* ============================
+       Trading Controls
+    ============================ */
+    .trade-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .trade-btn {
+      border: none;
+      border-radius: 15px;
+      padding: 16px 12px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      letter-spacing: 0.4px;
+      transition: all 0.18s ease;
+    }
+
+    .trade-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    .trade-btn.up {
+      background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+      box-shadow: 0 6px 20px var(--accent-green-glow);
+    }
+
+    .trade-btn.down {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      box-shadow: 0 6px 20px var(--accent-red-glow);
+    }
+
+    .trade-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    /* ============================
+       Cards / Admin / Cashier
+    ============================ */
+    .admin-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .admin-banner {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(59, 130, 246, 0.12));
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      border-radius: 16px;
+      padding: 13px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .admin-banner-title {
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--accent-amber);
+    }
+
+    .admin-banner-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .cashier-banner {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.16), rgba(34, 197, 94, 0.12));
+      border: 1px solid rgba(6, 182, 212, 0.45);
+      border-radius: 16px;
+      padding: 13px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .cashier-banner-title {
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: #22d3ee;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-white);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .form-input {
+      background: #0b0f19;
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 11px 12px;
+      color: var(--text-white);
+      font-size: 14px;
+      font-weight: 700;
+      outline: none;
+      width: 100%;
+    }
+
+    .form-input:focus {
+      border-color: var(--accent-blue);
+    }
+
+    .input-with-action {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .input-with-action .form-input {
+      flex: 1;
+    }
+
+    .secondary-btn {
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      color: #60a5fa;
+      border-radius: 12px;
+      padding: 0 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+
+    .secondary-btn:hover {
+      background: rgba(59, 130, 246, 0.24);
+    }
+
+    .primary-btn {
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+      border: none;
+      border-radius: 12px;
+      padding: 13px;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 16px var(--accent-blue-glow);
+      transition: all 0.18s ease;
+    }
+
+    .primary-btn:hover {
+      filter: brightness(1.08);
+    }
+
+    .primary-btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-role {
+      border: none;
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-role.grant {
+      background: rgba(6, 182, 212, 0.16);
+      color: #22d3ee;
+      border: 1px solid rgba(6, 182, 212, 0.45);
+    }
+
+    .btn-role.revoke {
+      background: rgba(239, 68, 68, 0.16);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+    }
+
+    /* Request & User Lists */
+    .request-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .request-card {
+      background: #0f1522;
+      border: 1px solid #263147;
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .request-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .request-user {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .request-user-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-white);
+    }
+
+    .request-user-id {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .request-amount {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--accent-amber);
+      white-space: nowrap;
+    }
+
+    .request-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .request-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-approve {
+      background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+      border: none;
+      border-radius: 10px;
+      padding: 9px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-cancel {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      border: none;
+      border-radius: 10px;
+      padding: 9px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .status-result {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 9px;
+    }
+
+    .status-result.approved {
+      background: rgba(34, 197, 94, 0.14);
+      color: var(--accent-green);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+    }
+
+    .status-result.cancelled {
+      background: rgba(239, 68, 68, 0.14);
+      color: var(--accent-red);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+
+    .status-result.pending {
+      background: rgba(245, 158, 11, 0.14);
+      color: var(--accent-amber);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .user-row {
+      background: #0f1522;
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+      flex-wrap: wrap;
+    }
+
+    .user-row:hover {
+      border-color: var(--accent-blue);
+    }
+
+    .user-row-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .user-row-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-white);
+    }
+
+    .user-row-id {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .user-row-balance {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--accent-green);
+      white-space: nowrap;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 12px;
+      padding: 14px 8px;
+    }
+
+    /* ============================
+       Modals
+    ============================ */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 15, 0.82);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 390px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background-color: var(--bg-card);
+      border: 1px solid #263147;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .modal-close {
+      background: #1f2937;
+      border: none;
+      color: var(--text-muted);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .switcher-item {
+      background: #0f1522;
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .switcher-item:hover {
+      border-color: var(--accent-blue);
+    }
+
+    .switcher-item.active {
+      border-color: var(--accent-blue);
+      background: rgba(59, 130, 246, 0.12);
+    }
+
+    .switcher-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .logout-btn {
+      width: 100%;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #f87171;
+      border-radius: 12px;
+      padding: 11px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .logout-btn:hover {
+      background: rgba(239, 68, 68, 0.24);
+    }
+
+    /* ============================
+       Toast Notification
+    ============================ */
+    .toast-container {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 400px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: #131926;
+      border: 1px solid var(--border-subtle);
+      border-left: 4px solid var(--accent-blue);
+      color: var(--text-white);
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      animation: slideDown 0.22s ease-out;
+    }
+
+    .toast.success {
+      border-left-color: var(--accent-green);
+    }
+
+    .toast.error {
+      border-left-color: var(--accent-red);
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ============================
+       Auth Screen
+    ============================ */
+    .auth-screen {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(59, 130, 246, 0.16), transparent 45%),
+        radial-gradient(circle at 80% 85%, rgba(34, 197, 94, 0.14), transparent 45%),
+        var(--bg-deep);
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 400px;
+      background-color: var(--bg-card);
+      border: 1px solid #263147;
+      border-radius: 22px;
+      padding: 24px 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .auth-brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      text-align: center;
+    }
+
+    .auth-brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .auth-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #0b0f19;
+      border: 1px solid var(--border-subtle);
+      border-radius: 13px;
+      padding: 4px;
+    }
+
+    .auth-tab {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .auth-tab.active {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.22), rgba(34, 197, 94, 0.16));
+      color: var(--text-white);
+      border-color: rgba(59, 130, 246, 0.45);
+    }
+
+    .auth-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .auth-error {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+      border-radius: 11px;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.35;
+      display: none;
+    }
+
+    .auth-error.show {
+      display: block;
+    }
+
+    .auth-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.45;
+    }
+
+    .auth-quick-accounts {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .auth-quick-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      text-align: center;
+    }
+
+    .auth-quick-btn {
+      background: #0f1522;
+      border: 1px solid var(--border-subtle);
+      border-radius: 11px;
+      color: var(--text-white);
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .auth-quick-btn:hover {
+      border-color: var(--accent-blue);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Auth Screen (Login & Registration) -->
+  <div class="auth-screen hidden" id="authScreen">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="auth-brand-row">
+          <div class="brand-logo" aria-label="KeshTrade logo">
+            <svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="6" y="13" width="3" height="7" rx="1" fill="#FFFFFF" fill-opacity="0.85"/>
+              <line x1="7.5" y1="10" x2="7.5" y2="22" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.75"/>
+              <rect x="12.5" y="9" width="3" height="8" rx="1" fill="#FFFFFF"/>
+              <line x1="14" y1="6" x2="14" y2="19" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M5 18L11.5 12L15.5 15L22.5 7.5" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M18 7.5H22.5V12" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="brand-name">
+            <span class="kesh">Kesh</span><span class="trade">Trade</span>
+          </div>
+        </div>
+        <div class="auth-subtitle">Вход и регистрация по номеру телефона</div>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="authTabLogin" type="button">Вход</button>
+        <button class="auth-tab" id="authTabRegister" type="button">Регистрация</button>
+      </div>
+
+      <div class="auth-error" id="authError"></div>
+
+      <!-- Login Form -->
+      <form class="auth-form" id="loginForm" autocomplete="off">
+        <div class="form-group">
+          <label for="loginPhone">Номер телефона</label>
+          <input class="form-input" id="loginPhone" type="tel" placeholder="+9936XXXXXXX" required />
+        </div>
+        <div class="form-group">
+          <label for="loginCode">Код (для игроков с кодом)</label>
+          <input class="form-input" id="loginCode" type="text" placeholder="Введите ваш код" maxlength="16" />
+        </div>
+        <button class="primary-btn" type="submit">Войти</button>
+        <div class="auth-hint">
+          Номер <strong>+99364641001</strong> открывает доступ владельца (Админ панель). Любой другой номер входит как обычный игрок.
+        </div>
+      </form>
+
+      <!-- Register Form -->
+      <form class="auth-form hidden" id="registerForm" autocomplete="off">
+        <div class="form-group">
+          <label for="regLogin">Логин</label>
+          <input class="form-input" id="regLogin" type="text" placeholder="Например: serdar_tm" maxlength="24" required />
+        </div>
+        <div class="form-group">
+          <label for="regPhone">Номер телефона</label>
+          <input class="form-input" id="regPhone" type="tel" placeholder="+9936XXXXXXX" required />
+        </div>
+        <div class="form-group">
+          <label for="regCode">Код</label>
+          <div class="input-with-action">
+            <input class="form-input" id="regCode" type="text" placeholder="Минимум 4 символа" maxlength="16" required />
+            <button class="secondary-btn" id="sendDemoCodeBtn" type="button">Получить код</button>
+          </div>
+        </div>
+        <button class="primary-btn" type="submit">Зарегистрироваться</button>
+        <div class="auth-hint">
+          Новый аккаунт получает случайный ID <strong>HO-XXXXXXXX</strong> и роль <strong>обычного игрока</strong>.
+        </div>
+      </form>
+
+      <div class="auth-quick-accounts">
+        <div class="auth-quick-title">Быстрый переход между аккаунтами</div>
+        <div id="authQuickList" class="request-list"></div>
+      </div>
+
+      <button class="logout-btn hidden" id="cancelAuthBtn" type="button">Вернуться в текущий аккаунт</button>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <main class="app-container" id="appContainer">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-logo" aria-label="KeshTrade logo">
+          <svg width="24" height="24" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="6" y="13" width="3" height="7" rx="1" fill="#FFFFFF" fill-opacity="0.85"/>
+            <line x1="7.5" y1="10" x2="7.5" y2="22" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.75"/>
+            <rect x="12.5" y="9" width="3" height="8" rx="1" fill="#FFFFFF"/>
+            <line x1="14" y1="6" x2="14" y2="19" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M5 18L11.5 12L15.5 15L22.5 7.5" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M18 7.5H22.5V12" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="brand-name">
+          <span class="kesh">Kesh</span><span class="trade">Trade</span>
+        </div>
+      </div>
+
+      <button class="user-pill" id="openSwitcherBtn" type="button" aria-label="Переключить аккаунт">
+        <div class="user-avatar" id="headerAvatar">Y</div>
+        <div class="user-pill-meta">
+          <span class="user-pill-name" id="headerUsername">Yegoo</span>
+          <span class="user-pill-id" id="headerUserId">HO-79567087</span>
+        </div>
+        <span class="switch-chevron">▾</span>
+      </button>
+    </header>
+
+    <!-- Trade View -->
+    <div class="tab-view" id="tradeView">
+      <section class="balance-card">
+        <div class="balance-info">
+          <span class="balance-label">Баланс</span>
+          <div class="balance-value-row">
+            <span class="balance-value" id="balanceDisplay">0.00</span>
+            <span class="balance-currency">TMT</span>
+          </div>
+          <span class="user-row-id" id="headerPhoneDisplay">+99364641001</span>
+        </div>
+        <div class="balance-right">
+          <div class="account-badge" id="accountBadge">
+            <span id="accountIcon">🪪</span>
+            <span id="roleLabelText">Игрок</span>
+          </div>
+          <button class="withdraw-btn" id="openWithdrawBtn" type="button">💸 Вывести</button>
+        </div>
+      </section>
+
+      <div class="market-row">
+        <div class="market-pill">
+          <span class="pulse-dot"></span>
+          <span>TMT / USD Index</span>
+        </div>
+        <div class="profit-pill">+85% доходность</div>
+      </div>
+
+      <div class="chart-wrapper" id="chartWrapper">
+        <canvas id="liveChart"></canvas>
+        <div class="trade-timer-pill" id="tradeTimerPill">
+          <span class="timer-dot" id="timerDot"></span>
+          <span id="tradeTimerText">ВВЕРХ · 5s</span>
+        </div>
+        <div class="price-badge" id="priceBadge">1011.62</div>
+      </div>
+
+      <section class="amount-section">
+        <div class="amount-header">
+          <span class="amount-label">Сумма ставки</span>
+          <span class="amount-selected" id="selectedAmountDisplay">100 TMT</span>
+        </div>
+
+        <div class="bet-input-wrap" id="betInputWrap">
+          <button class="bet-step-btn" id="betMinusBtn" type="button" aria-label="Уменьшить ставку">−</button>
+          <input class="bet-input" id="customBetInput" type="number" min="2" step="1" value="100" inputmode="decimal" />
+          <button class="bet-step-btn" id="betPlusBtn" type="button" aria-label="Увеличить ставку">+</button>
+          <span class="bet-currency-tag">TMT</span>
+        </div>
+        <div class="bet-hint" id="betHint">Минимальная сумма ставки: 2 TMT</div>
+
+        <div class="amount-grid">
+          <button class="amount-btn" data-amount="2" type="button">2 TMT</button>
+          <button class="amount-btn" data-amount="10" type="button">10 TMT</button>
+          <button class="amount-btn" data-amount="50" type="button">50 TMT</button>
+          <button class="amount-btn active" data-amount="100" type="button">100 TMT</button>
+          <button class="amount-btn" data-amount="250" type="button">250 TMT</button>
+          <button class="amount-btn" data-amount="500" type="button">500 TMT</button>
+        </div>
+      </section>
+
+      <div class="trade-controls">
+        <button class="trade-btn up" id="tradeUpBtn" type="button">▲ ВВЕРХ</button>
+        <button class="trade-btn down" id="tradeDownBtn" type="button">▼ ВНИЗ</button>
+      </div>
+
+      <section class="admin-card" id="myWithdrawalsCard" style="display: none;">
+        <div class="section-title">
+          <span>📋 Мои заявки на вывод</span>
+        </div>
+        <div class="request-list" id="myWithdrawalsList"></div>
+      </section>
+    </div>
+
+    <!-- Cashier View -->
+    <div class="tab-view hidden" id="cashierView">
+      <div class="cashier-banner">
+        <div>
+          <div class="cashier-banner-title">💼 Касса</div>
+          <div class="admin-banner-sub">Пополнение баланса игроков</div>
+        </div>
+      </div>
+
+      <section class="admin-card">
+        <div class="section-title"><span>➕ Пополнить игрока</span></div>
+        <div class="form-group">
+          <label for="cashierTopupUserId">User ID игрока</label>
+          <input class="form-input" id="cashierTopupUserId" type="text" placeholder="HO-12345678" />
+        </div>
+        <div class="form-group">
+          <label for="cashierTopupAmount">Сумма пополнения (TMT)</label>
+          <input class="form-input" id="cashierTopupAmount" type="number" min="1" step="1" value="100" />
+        </div>
+        <button class="primary-btn" id="cashierTopupSubmitBtn" type="button">Пополнить баланс</button>
+      </section>
+
+      <section class="admin-card">
+        <div class="section-title">
+          <span>👥 Игроки</span>
+          <span style="font-size: 11px; color: var(--text-muted); font-weight: 600;">Нажмите для выбора ID</span>
+        </div>
+        <div class="request-list" id="cashierUsersList"></div>
+      </section>
+    </div>
+
+    <!-- Admin Panel View (Owner Only) -->
+    <div class="tab-view hidden" id="adminView">
+      <div class="admin-banner">
+        <div>
+          <div class="admin-banner-title">👑 Админ панель</div>
+          <div class="admin-banner-sub">Доступ владельца: +99364641001</div>
+        </div>
+        <span class="role-badge owner" id="pendingCountPill">0 ожидает</span>
+      </div>
+
+      <section class="admin-card">
+        <div class="section-title"><span>💸 Заявки на вывод</span></div>
+        <div class="request-list" id="adminRequestsList"></div>
+      </section>
+
+      <section class="admin-card">
+        <div class="section-title"><span>➕ Пополнить баланс игрока</span></div>
+        <div class="form-group">
+          <label for="topupUserId">User ID игрока</label>
+          <input class="form-input" id="topupUserId" type="text" placeholder="HO-11223344" />
+        </div>
+        <div class="form-group">
+          <label for="topupAmount">Сумма пополнения (TMT)</label>
+          <input class="form-input" id="topupAmount" type="number" min="1" step="1" value="100" />
+        </div>
+        <button class="primary-btn" id="topupSubmitBtn" type="button">Пополнить</button>
+      </section>
+
+      <section class="admin-card">
+        <div class="section-title"><span>💼 Управление кассирами</span></div>
+        <div class="form-group">
+          <label for="cashierTargetId">User ID</label>
+          <input class="form-input" id="cashierTargetId" type="text" placeholder="HO-11223344" />
+        </div>
+        <div class="btn-row">
+          <button class="btn-role grant" id="grantCashierBtn" type="button" style="padding: 11px;">Назначить кассиром</button>
+          <button class="btn-role revoke" id="revokeCashierBtn" type="button" style="padding: 11px;">Снять кассира</button>
+        </div>
+      </section>
+
+      <section class="admin-card">
+        <div class="section-title">
+          <span>👥 Все аккаунты</span>
+          <span style="font-size: 11px; color: var(--text-muted); font-weight: 600;">Нажмите для выбора ID</span>
+        </div>
+        <div class="request-list" id="adminUsersList"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav" id="bottomNav">
+    <button class="nav-tab active" data-tab="trade" id="tabTradeBtn" type="button">
+      <span>📈</span>
+      <span>Трейд</span>
+    </button>
+    <button class="nav-tab hidden" data-tab="cashier" id="tabCashierBtn" type="button">
+      <span>💼</span>
+      <span>Касса</span>
+    </button>
+    <button class="nav-tab hidden" data-tab="admin" id="tabAdminBtn" type="button">
+      <span>👑</span>
+      <span>Админ</span>
+      <span class="nav-badge hidden" id="adminTabBadge">0</span>
+    </button>
+  </nav>
+
+  <!-- Withdrawal Modal -->
+  <div class="modal-backdrop" id="withdrawModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">💸 Вывод средств</h2>
+        <button class="modal-close" id="closeWithdrawBtn" type="button">✕</button>
+      </div>
+      <div class="form-group">
+        <label for="withdrawAmount">Сумма вывода (TMT, мин. 10)</label>
+        <input class="form-input" id="withdrawAmount" type="number" min="10" step="1" value="50" />
+      </div>
+      <div class="form-group">
+        <label for="withdrawNote">Карта / реквизиты (необязательно)</label>
+        <input class="form-input" id="withdrawNote" type="text" placeholder="Altyn Asyr / номер карты" />
+      </div>
+      <button class="primary-btn" id="confirmWithdrawBtn" type="button">Создать заявку на вывод</button>
+      <div style="border-top: 1px solid var(--border-subtle); padding-top: 12px;">
+        <div class="section-title" style="margin-bottom: 8px;"><span>История выводов</span></div>
+        <div class="request-list" id="modalHistoryList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Account Switcher Modal -->
+  <div class="modal-backdrop" id="switcherModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">🔄 Переключение аккаунта</h2>
+        <button class="modal-close" id="closeSwitcherBtn" type="button">✕</button>
+      </div>
+      <div class="request-list" id="switcherList"></div>
+      <div class="switcher-actions">
+        <button class="secondary-btn" id="openLoginFromSwitcherBtn" type="button" style="padding: 11px;">Войти по номеру</button>
+        <button class="primary-btn" id="openRegisterFromSwitcherBtn" type="button" style="padding: 11px; font-size: 12px;">+ Регистрация</button>
+      </div>
+      <button class="logout-btn" id="logoutBtn" type="button">Выйти из аккаунта</button>
+    </div>
+  </div>
+
+  <script>
+    // ============================
+    // Constants & Storage Keys
+    // ============================
+    const OWNER_ID = 'HO-79567087';
+    const OWNER_PHONE = '+99364641001';
+    const MIN_BET_AMOUNT = 2;
+    const PAYOUT_RATE = 0.85;
+    const TRADE_DURATION = 5;
+
+    const STORAGE_KEY_USERS = 'keshtrade_users_v3';
+    const STORAGE_KEY_ACTIVE = 'keshtrade_active_user_v3';
+    const STORAGE_KEY_REQUESTS = 'keshtrade_withdraw_requests_v3';
+
+    const DEFAULT_USERS = {
+      'HO-79567087': {
+        id: 'HO-79567087',
+        name: 'Yegoo',
+        login: 'owner',
+        phone: '+99364641001',
+        code: '',
+        avatar: 'Y',
+        balance: 48508.50,
+        isOwner: true,
+        isCashier: false
+      },
+      'HO-11223344': {
+        id: 'HO-11223344',
+        name: 'Murat',
+        login: 'murat',
+        phone: '+99361112233',
+        code: '1234',
+        avatar: 'M',
+        balance: 1250.00,
+        isOwner: false,
+        isCashier: false
+      },
+      'HO-55667788': {
+        id: 'HO-55667788',
+        name: 'Aynur',
+        login: 'aynur',
+        phone: '+99365556677',
+        code: '1234',
+        avatar: 'A',
+        balance: 3400.00,
+        isOwner: false,
+        isCashier: true
+      }
+    };
+
+    // ============================
+    // Storage Helpers (Safe)
+    // ============================
+    function normalizePhone(raw) {
+      let digits = String(raw || '').replace(/[^\d+]/g, '');
+      if (digits && !digits.startsWith('+')) {
+        digits = '+' + digits;
+      }
+      return digits;
+    }
+
+    function ensureDefaultUsers(map) {
+      const safeMap = (map && typeof map === 'object' && !Array.isArray(map)) ? map : {};
+      Object.keys(DEFAULT_USERS).forEach((key) => {
+        if (!safeMap[key] || typeof safeMap[key] !== 'object') {
+          safeMap[key] = JSON.parse(JSON.stringify(DEFAULT_USERS[key]));
+        }
+      });
+      // Enforce role strictly by OWNER_PHONE
+      Object.values(safeMap).forEach((u) => {
+        const norm = normalizePhone(u.phone);
+        if (u.id === OWNER_ID || norm === OWNER_PHONE) {
+          u.phone = OWNER_PHONE;
+          u.isOwner = true;
+        } else {
+          u.isOwner = false;
+        }
+      });
+      return safeMap;
+    }
+
+    function loadUsers() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_USERS);
+        if (raw) {
+          return ensureDefaultUsers(JSON.parse(raw));
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_USERS));
+    }
+
+    function saveUsers() {
+      try {
+        localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(users));
+      } catch (e) {}
+    }
+
+    function loadActiveUserId() {
+      try {
+        const id = localStorage.getItem(STORAGE_KEY_ACTIVE);
+        if (id && users[id]) return id;
+      } catch (e) {}
+      return OWNER_ID;
+    }
+
+    function saveActiveUserId() {
+      try {
+        if (activeUserId) {
+          localStorage.setItem(STORAGE_KEY_ACTIVE, activeUserId);
+        } else {
+          localStorage.removeItem(STORAGE_KEY_ACTIVE);
+        }
+      } catch (e) {}
+    }
+
+    function loadRequests() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_REQUESTS);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      return [];
+    }
+
+    function saveRequests() {
+      try {
+        localStorage.setItem(STORAGE_KEY_REQUESTS, JSON.stringify(withdrawRequests));
+      } catch (e) {}
+    }
+
+    // ============================
+    // App State
+    // ============================
+    let users = loadUsers();
+    let activeUserId = loadActiveUserId();
+    let withdrawRequests = loadRequests();
+    let currentTab = 'trade';
+    let selectedAmount = 100;
+    let activeTrade = null;
+    let tradeInterval = null;
+
+    const MAX_POINTS = 56;
+    let currentPrice = 1011.62;
+    let priceHistory = [];
+
+    (function seedHistory() {
+      const base = 1008.20;
+      for (let i = 0; i < 16; i++) priceHistory.push(base);
+      const steps = [
+        1008.8, 1009.1, 1009.3, 1009.5, 1009.9, 1010.2, 1010.0,
+        1009.8, 1009.4, 1009.0, 1009.3, 1009.1, 1009.6, 1009.5,
+        1009.8, 1010.1, 1010.5, 1010.9, 1011.3, 1011.1, 1011.4,
+        1011.62
+      ];
+      priceHistory = priceHistory.concat(steps);
+      while (priceHistory.length > MAX_POINTS) priceHistory.shift();
+    })();
+
+    // ============================
+    // DOM Elements
+    // ============================
+    const toastContainer = document.getElementById('toastContainer');
+    const authScreen = document.getElementById('authScreen');
+    const appContainer = document.getElementById('appContainer');
+    const bottomNav = document.getElementById('bottomNav');
+
+    const authTabLogin = document.getElementById('authTabLogin');
+    const authTabRegister = document.getElementById('authTabRegister');
+    const authError = document.getElementById('authError');
+    const loginForm = document.getElementById('loginForm');
+    const loginPhoneInput = document.getElementById('loginPhone');
+    const loginCodeInput = document.getElementById('loginCode');
+    const registerForm = document.getElementById('registerForm');
+    const regLoginInput = document.getElementById('regLogin');
+    const regPhoneInput = document.getElementById('regPhone');
+    const regCodeInput = document.getElementById('regCode');
+    const sendDemoCodeBtn = document.getElementById('sendDemoCodeBtn');
+    const authQuickList = document.getElementById('authQuickList');
+    const cancelAuthBtn = document.getElementById('cancelAuthBtn');
+
+    const headerAvatar = document.getElementById('headerAvatar');
+    const headerUsername = document.getElementById('headerUsername');
+    const headerUserId = document.getElementById('headerUserId');
+    const headerPhoneDisplay = document.getElementById('headerPhoneDisplay');
+    const balanceDisplay = document.getElementById('balanceDisplay');
+    const accountBadge = document.getElementById('accountBadge');
+    const accountIcon = document.getElementById('accountIcon');
+    const roleLabelText = document.getElementById('roleLabelText');
+
+    const tradeView = document.getElementById('tradeView');
+    const cashierView = document.getElementById('cashierView');
+    const adminView = document.getElementById('adminView');
+
+    const tabTradeBtn = document.getElementById('tabTradeBtn');
+    const tabCashierBtn = document.getElementById('tabCashierBtn');
+    const tabAdminBtn = document.getElementById('tabAdminBtn');
+    const adminTabBadge = document.getElementById('adminTabBadge');
+    const pendingCountPill = document.getElementById('pendingCountPill');
+
+    const chartWrapper = document.getElementById('chartWrapper');
+    const canvas = document.getElementById('liveChart');
+    const ctx = canvas.getContext('2d');
+    const priceBadge = document.getElementById('priceBadge');
+    const tradeTimerPill = document.getElementById('tradeTimerPill');
+    const timerDot = document.getElementById('timerDot');
+    const tradeTimerText = document.getElementById('tradeTimerText');
+
+    const selectedAmountDisplay = document.getElementById('selectedAmountDisplay');
+    const customBetInput = document.getElementById('customBetInput');
+    const betInputWrap = document.getElementById('betInputWrap');
+    const betHint = document.getElementById('betHint');
+    const betMinusBtn = document.getElementById('betMinusBtn');
+    const betPlusBtn = document.getElementById('betPlusBtn');
+    const amountButtons = document.querySelectorAll('.amount-btn');
+    const tradeUpBtn = document.getElementById('tradeUpBtn');
+    const tradeDownBtn = document.getElementById('tradeDownBtn');
+
+    const myWithdrawalsCard = document.getElementById('myWithdrawalsCard');
+    const myWithdrawalsList = document.getElementById('myWithdrawalsList');
+
+    const adminRequestsList = document.getElementById('adminRequestsList');
+    const adminUsersList = document.getElementById('adminUsersList');
+    const topupUserId = document.getElementById('topupUserId');
+    const topupAmount = document.getElementById('topupAmount');
+    const topupSubmitBtn = document.getElementById('topupSubmitBtn');
+    const cashierTargetId = document.getElementById('cashierTargetId');
+    const grantCashierBtn = document.getElementById('grantCashierBtn');
+    const revokeCashierBtn = document.getElementById('revokeCashierBtn');
+
+    const cashierUsersList = document.getElementById('cashierUsersList');
+    const cashierTopupUserId = document.getElementById('cashierTopupUserId');
+    const cashierTopupAmount = document.getElementById('cashierTopupAmount');
+    const cashierTopupSubmitBtn = document.getElementById('cashierTopupSubmitBtn');
+
+    const withdrawModal = document.getElementById('withdrawModal');
+    const openWithdrawBtn = document.getElementById('openWithdrawBtn');
+    const closeWithdrawBtn = document.getElementById('closeWithdrawBtn');
+    const withdrawAmountInput = document.getElementById('withdrawAmount');
+    const withdrawNoteInput = document.getElementById('withdrawNote');
+    const confirmWithdrawBtn = document.getElementById('confirmWithdrawBtn');
+    const modalHistoryList = document.getElementById('modalHistoryList');
+
+    const switcherModal = document.getElementById('switcherModal');
+    const openSwitcherBtn = document.getElementById('openSwitcherBtn');
+    const closeSwitcherBtn = document.getElementById('closeSwitcherBtn');
+    const switcherList = document.getElementById('switcherList');
+    const openLoginFromSwitcherBtn = document.getElementById('openLoginFromSwitcherBtn');
+    const openRegisterFromSwitcherBtn = document.getElementById('openRegisterFromSwitcherBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+
+    // ============================
+    // Utility Functions
+    // ============================
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = String(text || '');
+      return div.innerHTML;
+    }
+
+    function formatTMT(num) {
+      const n = Number(num);
+      if (!Number.isFinite(n)) return '0.00';
+      return n.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function formatTime(iso) {
+      try {
+        const d = new Date(iso);
+        return d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function showToast(message, type = 'info') {
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.textContent = message;
+      toastContainer.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-8px)';
+        el.style.transition = 'all 0.2s ease';
+        setTimeout(() => el.remove(), 220);
+      }, 3000);
+    }
+
+    function getCurrentUser() {
+      if (!activeUserId || !users[activeUserId]) return null;
+      return users[activeUserId];
+    }
+
+    function isOwner() {
+      const u = getCurrentUser();
+      return Boolean(u && normalizePhone(u.phone) === OWNER_PHONE);
+    }
+
+    function isCashier() {
+      const u = getCurrentUser();
+      return Boolean(u && u.isCashier && !isOwner());
+    }
+
+    function findUserByPhone(phone) {
+      const norm = normalizePhone(phone);
+      return Object.values(users).find((u) => normalizePhone(u.phone) === norm) || null;
+    }
+
+    function findUserByLogin(login) {
+      const norm = String(login || '').trim().toLowerCase();
+      return Object.values(users).find((u) => String(u.login || u.name || '').trim().toLowerCase() === norm) || null;
+    }
+
+    function generateRandomUserId() {
+      let id = '';
+      let attempts = 0;
+      do {
+        const num = Math.floor(10000000 + Math.random() * 90000000);
+        id = `HO-${num}`;
+        attempts += 1;
+      } while ((users[id] || id === OWNER_ID) && attempts < 1000);
+      return id;
+    }
+
+    function getRoleBadgeHtml(u) {
+      if (u && normalizePhone(u.phone) === OWNER_PHONE) {
+        return `<span class="role-badge owner">Владелец</span>`;
+      }
+      if (u && u.isCashier) {
+        return `<span class="role-badge cashier">Кассир</span>`;
+      }
+      return `<span class="role-badge user">Игрок</span>`;
+    }
+
+    // ============================
+    // Auth Screen Helpers
+    // ============================
+    function clearAuthError() {
+      authError.textContent = '';
+      authError.classList.remove('show');
+    }
+
+    function showAuthError(msg) {
+      authError.textContent = msg;
+      authError.classList.add('show');
+    }
+
+    function setAuthMode(mode) {
+      clearAuthError();
+      const isLogin = mode === 'login';
+      authTabLogin.classList.toggle('active', isLogin);
+      authTabRegister.classList.toggle('active', !isLogin);
+      loginForm.classList.toggle('hidden', !isLogin);
+      registerForm.classList.toggle('hidden', isLogin);
+    }
+
+    function renderAuthQuickAccounts() {
+      const allUsers = Object.values(users);
+      authQuickList.innerHTML = allUsers.map((u) => {
+        const owner = normalizePhone(u.phone) === OWNER_PHONE;
+        const icon = owner ? '👑' : (u.isCashier ? '💼' : '🎮');
+        return `
+          <button class="auth-quick-btn" data-quick-login-id="${escapeHtml(u.id)}" type="button">
+            <span>${icon} ${escapeHtml(u.login || u.name)} (${escapeHtml(u.phone || u.id)})</span>
+            <span style="color: var(--accent-green);">${formatTMT(u.balance)} TMT</span>
+          </button>
+        `;
+      }).join('');
+
+      authQuickList.querySelectorAll('button[data-quick-login-id]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.quickLoginId;
+          if (!users[id]) return;
+          activeUserId = id;
+          saveActiveUserId();
+          currentTab = 'trade';
+          syncAllUI();
+          setTimeout(resizeCanvas, 40);
+          const u = users[id];
+          showToast(
+            normalizePhone(u.phone) === OWNER_PHONE
+              ? 'Вход выполнен: Владелец 👑'
+              : `Вход выполнен: ${u.login || u.name} (Игрок)`,
+            'success'
+          );
+        });
+      });
+    }
+
+    function showAuthScreen(mode = 'login') {
+      setAuthMode(mode);
+      renderAuthQuickAccounts();
+      cancelAuthBtn.classList.toggle('hidden', !getCurrentUser());
+      authScreen.classList.remove('hidden');
+      appContainer.classList.add('hidden');
+      bottomNav.classList.add('hidden');
+    }
+
+    function hideAuthScreen() {
+      authScreen.classList.add('hidden');
+      appContainer.classList.remove('hidden');
+      bottomNav.classList.remove('hidden');
+    }
+
+    // ============================
+    // Tabs & UI Sync
+    // ============================
+    function switchTab(tab) {
+      if (tab === 'admin' && !isOwner()) tab = 'trade';
+      if (tab === 'cashier' && !isCashier()) tab = 'trade';
+      currentTab = tab;
+
+      tabTradeBtn.classList.toggle('active', tab === 'trade');
+      tabCashierBtn.classList.toggle('active', tab === 'cashier');
+      tabAdminBtn.classList.toggle('active', tab === 'admin');
+
+      tradeView.classList.toggle('hidden', tab !== 'trade');
+      cashierView.classList.toggle('hidden', tab !== 'cashier');
+      adminView.classList.toggle('hidden', tab !== 'admin');
+
+      if (tab === 'admin' && isOwner()) {
+        renderAdminPanel();
+      } else if (tab === 'cashier' && isCashier()) {
+        renderCashierPanel();
+      } else {
+        setTimeout(resizeCanvas, 30);
+      }
+    }
+
+    function syncAllUI() {
+      const user = getCurrentUser();
+      if (!user) {
+        showAuthScreen('login');
+        return;
+      }
+      hideAuthScreen();
+
+      const ownerMode = isOwner();
+      const cashierMode = isCashier();
+      const displayName = user.login || user.name || 'Игрок';
+
+      headerAvatar.textContent = (user.avatar || displayName.charAt(0)).toUpperCase();
+      headerUsername.textContent = displayName;
+      headerUserId.textContent = user.id;
+      headerPhoneDisplay.textContent = user.phone || 'Без номера';
+      balanceDisplay.textContent = formatTMT(user.balance);
+
+      accountBadge.classList.remove('owner', 'cashier');
+      if (ownerMode) {
+        accountBadge.classList.add('owner');
+        accountIcon.textContent = '👑';
+        roleLabelText.textContent = 'Владелец';
+        tabAdminBtn.classList.remove('hidden');
+        tabCashierBtn.classList.add('hidden');
+        if (currentTab === 'cashier') switchTab('admin');
+      } else if (cashierMode) {
+        accountBadge.classList.add('cashier');
+        accountIcon.textContent = '💼';
+        roleLabelText.textContent = 'Кассир';
+        tabAdminBtn.classList.add('hidden');
+        tabCashierBtn.classList.remove('hidden');
+        if (currentTab === 'admin') switchTab('cashier');
+      } else {
+        accountIcon.textContent = '🎮';
+        roleLabelText.textContent = 'Игрок';
+        tabAdminBtn.classList.add('hidden');
+        tabCashierBtn.classList.add('hidden');
+        if (currentTab === 'admin' || currentTab === 'cashier') {
+          switchTab('trade');
+        }
+      }
+
+      const pendingCount = withdrawRequests.filter((r) => r.status === 'pending').length;
+      if (pendingCount > 0 && ownerMode) {
+        adminTabBadge.textContent = pendingCount;
+        adminTabBadge.classList.remove('hidden');
+      } else {
+        adminTabBadge.classList.add('hidden');
+      }
+      pendingCountPill.textContent = `${pendingCount} ожидает`;
+
+      renderUserWithdrawals();
+      if (ownerMode) renderAdminPanel();
+      if (cashierMode) renderCashierPanel();
+    }
+
+    // ============================
+    // Status & Withdrawals
+    // ============================
+    function renderStatusBadge(status) {
+      if (status === 'approved') {
+        return `<div class="status-result approved">Выплачено</div>`;
+      }
+      if (status === 'cancelled') {
+        return `<div class="status-result cancelled">Отменено</div>`;
+      }
+      return `<div class="status-result pending">Ожидает подтверждения</div>`;
+    }
+
+    function renderUserWithdrawals() {
+      const myReqs = withdrawRequests.filter((r) => r.userId === activeUserId);
+      if (myReqs.length === 0) {
+        myWithdrawalsCard.style.display = 'none';
+        modalHistoryList.innerHTML = `<div class="empty-state">Заявок на вывод пока нет</div>`;
+        return;
+      }
+
+      myWithdrawalsCard.style.display = 'flex';
+      const html = myReqs.slice(0, 6).map((req) => `
+        <div class="request-card">
+          <div class="request-top">
+            <div class="request-user">
+              <span class="request-user-name">Вывод #${escapeHtml(req.id.slice(-4))}</span>
+              <span class="request-user-id">${req.note ? escapeHtml(req.note) + ' · ' : ''}${formatTime(req.timestamp)}</span>
+            </div>
+            <div class="request-amount">${formatTMT(req.amount)} TMT</div>
+          </div>
+          ${renderStatusBadge(req.status)}
+        </div>
+      `).join('');
+
+      myWithdrawalsList.innerHTML = html;
+      modalHistoryList.innerHTML = html;
+    }
+
+    // ============================
+    // Admin & Cashier Panels
+    // ============================
+    function renderAdminPanel() {
+      if (withdrawRequests.length === 0) {
+        adminRequestsList.innerHTML = `<div class="empty-state">Заявок на вывод пока нет</div>`;
+      } else {
+        adminRequestsList.innerHTML = withdrawRequests.map((req) => `
+          <div class="request-card">
+            <div class="request-top">
+              <div class="request-user">
+                <span class="request-user-name">${escapeHtml(req.userName)}</span>
+                <span class="request-user-id">${escapeHtml(req.userId)} · ${formatTime(req.timestamp)}</span>
+              </div>
+              <div class="request-amount">${formatTMT(req.amount)} TMT</div>
+            </div>
+            ${req.note ? `<div class="request-meta">Реквизит: ${escapeHtml(req.note)}</div>` : ''}
+            ${
+              req.status === 'pending'
+                ? `
+                  <div class="request-actions">
+                    <button class="btn-approve" data-action="approve" data-id="${escapeHtml(req.id)}" type="button">Подтвердить</button>
+                    <button class="btn-cancel" data-action="cancel" data-id="${escapeHtml(req.id)}" type="button">Отменить</button>
+                  </div>
+                `
+                : renderStatusBadge(req.status)
+            }
+          </div>
+        `).join('');
+
+        adminRequestsList.querySelectorAll('button[data-action]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            handleRequestAction(btn.dataset.id, btn.dataset.action);
+          });
+        });
+      }
+
+      users = ensureDefaultUsers(users);
+      const allUsers = Object.values(users);
+      adminUsersList.innerHTML = allUsers.map((u) => {
+        const owner = normalizePhone(u.phone) === OWNER_PHONE;
+        return `
+          <div class="user-row" data-pick-id="${escapeHtml(u.id)}">
+            <div class="user-row-info">
+              <span class="user-row-name">${owner ? '👑 ' : (u.isCashier ? '💼 ' : '🎮 ')}${escapeHtml(u.login || u.name)}${getRoleBadgeHtml(u)}</span>
+              <span class="user-row-id">${escapeHtml(u.id)}${u.phone ? ' · ' + escapeHtml(u.phone) : ''}</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+              <div class="user-row-balance">${formatTMT(u.balance)} TMT</div>
+              ${
+                !owner
+                  ? `<button class="btn-role ${u.isCashier ? 'revoke' : 'grant'}" data-toggle-cashier="${escapeHtml(u.id)}" type="button">${u.isCashier ? 'Снять кассира' : 'В кассиры'}</button>`
+                  : ''
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      adminUsersList.querySelectorAll('.user-row').forEach((row) => {
+        row.addEventListener('click', (e) => {
+          if (e.target.closest('button[data-toggle-cashier]')) return;
+          const id = row.dataset.pickId;
+          topupUserId.value = id;
+          cashierTargetId.value = id;
+          showToast(`Выбран ID: ${id}`, 'info');
+        });
+      });
+
+      adminUsersList.querySelectorAll('button[data-toggle-cashier]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = btn.dataset.toggleCashier;
+          if (!users[id]) return;
+          setCashierStatus(id, !users[id].isCashier);
+        });
+      });
+    }
+
+    function renderCashierPanel() {
+      users = ensureDefaultUsers(users);
+      const allUsers = Object.values(users);
+      cashierUsersList.innerHTML = allUsers.map((u) => {
+        const owner = normalizePhone(u.phone) === OWNER_PHONE;
+        return `
+          <div class="user-row" data-cashier-pick-id="${escapeHtml(u.id)}">
+            <div class="user-row-info">
+              <span class="user-row-name">${owner ? '👑 ' : (u.isCashier ? '💼 ' : '🎮 ')}${escapeHtml(u.login || u.name)}${getRoleBadgeHtml(u)}</span>
+              <span class="user-row-id">${escapeHtml(u.id)}${u.phone ? ' · ' + escapeHtml(u.phone) : ''}</span>
+            </div>
+            <div class="user-row-balance">${formatTMT(u.balance)} TMT</div>
+          </div>
+        `;
+      }).join('');
+
+      cashierUsersList.querySelectorAll('.user-row').forEach((row) => {
+        row.addEventListener('click', () => {
+          cashierTopupUserId.value = row.dataset.cashierPickId;
+          showToast(`Выбран ID: ${row.dataset.cashierPickId}`, 'info');
+        });
+      });
+    }
+
+    function performTopUp(rawId, rawAmount) {
+      if (!isOwner() && !isCashier()) {
+        showToast('Недостаточно прав для пополнения.', 'error');
+        return;
+      }
+      const cleanId = String(rawId || '').trim().toUpperCase();
+      const amount = parseFloat(rawAmount);
+      if (!cleanId) {
+        showToast('Введите User ID игрока.', 'error');
+        return;
+      }
+      if (!Number.isFinite(amount) || amount <= 0) {
+        showToast('Введите корректную сумму пополнения.', 'error');
+        return;
+      }
+      if (!users[cleanId]) {
+        showToast(`Пользователь ${cleanId} не найден.`, 'error');
+        return;
+      }
+      users[cleanId].balance = +(users[cleanId].balance + amount).toFixed(2);
+      saveUsers();
+      syncAllUI();
+      showToast(`Баланс ${cleanId} пополнен на ${formatTMT(amount)} TMT`, 'success');
+    }
+
+    function setCashierStatus(id, status) {
+      if (!isOwner()) return;
+      const cleanId = String(id || '').trim().toUpperCase();
+      if (!cleanId || !users[cleanId]) {
+        showToast('Пользователь не найден.', 'error');
+        return;
+      }
+      if (normalizePhone(users[cleanId].phone) === OWNER_PHONE) {
+        showToast('Нельзя изменить роль владельца.', 'error');
+        return;
+      }
+      users[cleanId].isCashier = Boolean(status);
+      saveUsers();
+      syncAllUI();
+      showToast(
+        status ? `${cleanId} назначен кассиром 💼` : `С ${cleanId} снят статус кассира`,
+        status ? 'success' : 'info'
+      );
+    }
+
+    function handleRequestAction(reqId, action) {
+      if (!isOwner()) return;
+      const req = withdrawRequests.find((r) => r.id === reqId);
+      if (!req || req.status !== 'pending') return;
+
+      if (action === 'approve') {
+        req.status = 'approved';
+        showToast(`Вывод ${formatTMT(req.amount)} TMT подтверждён.`, 'success');
+      } else if (action === 'cancel') {
+        req.status = 'cancelled';
+        if (users[req.userId]) {
+          users[req.userId].balance = +(users[req.userId].balance + req.amount).toFixed(2);
+          saveUsers();
+        }
+        showToast(`Заявка отменена. ${formatTMT(req.amount)} TMT возвращено игроку.`, 'error');
+      }
+
+      saveRequests();
+      syncAllUI();
+    }
+
+    // ============================
+    // Account Switcher Modal
+    // ============================
+    function renderSwitcher() {
+      const allUsers = Object.values(users);
+      switcherList.innerHTML = allUsers.map((u) => {
+        const owner = normalizePhone(u.phone) === OWNER_PHONE;
+        const activeClass = u.id === activeUserId ? 'active' : '';
+        const icon = owner ? '👑' : (u.isCashier ? '💼' : '🎮');
+        return `
+          <div class="switcher-item ${activeClass}" data-switch-id="${escapeHtml(u.id)}">
+            <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+              <div class="user-avatar" style="width:34px; height:34px;">${escapeHtml((u.avatar || u.login || u.name || 'U').charAt(0).toUpperCase())}</div>
+              <div class="user-row-info">
+                <span class="user-row-name">${icon} ${escapeHtml(u.login || u.name)}${getRoleBadgeHtml(u)}</span>
+                <span class="user-row-id">${escapeHtml(u.id)} · ${escapeHtml(u.phone || 'Без номера')}</span>
+              </div>
+            </div>
+            <div class="user-row-balance">${formatTMT(u.balance)} TMT</div>
+          </div>
+        `;
+      }).join('');
+
+      switcherList.querySelectorAll('.switcher-item').forEach((item) => {
+        item.addEventListener('click', () => {
+          const nextId = item.dataset.switchId;
+          if (!users[nextId]) return;
+          activeUserId = nextId;
+          saveActiveUserId();
+          switcherModal.classList.remove('open');
+          syncAllUI();
+          const u = users[nextId];
+          showToast(
+            normalizePhone(u.phone) === OWNER_PHONE
+              ? 'Переключено на Владельца 👑'
+              : `Переключено на ${u.login || u.name}`,
+            'info'
+          );
+        });
+      });
+    }
+
+    // ============================
+    // Auth Events
+    // ============================
+    authTabLogin.addEventListener('click', () => setAuthMode('login'));
+    authTabRegister.addEventListener('click', () => setAuthMode('register'));
+
+    sendDemoCodeBtn.addEventListener('click', () => {
+      const code = String(Math.floor(1000 + Math.random() * 9000));
+      regCodeInput.value = code;
+      clearAuthError();
+      showToast(`Демо-код сгенерирован: ${code}`, 'info');
+    });
+
+    cancelAuthBtn.addEventListener('click', () => {
+      if (getCurrentUser()) {
+        hideAuthScreen();
+        setTimeout(resizeCanvas, 30);
+      }
+    });
+
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      clearAuthError();
+      const phone = normalizePhone(loginPhoneInput.value);
+      const code = loginCodeInput.value.trim();
+
+      if (!phone || phone.length < 8) {
+        showAuthError('Введите корректный номер телефона.');
+        return;
+      }
+
+      if (phone === OWNER_PHONE) {
+        activeUserId = OWNER_ID;
+        saveActiveUserId();
+        loginPhoneInput.value = '';
+        loginCodeInput.value = '';
+        currentTab = 'trade';
+        syncAllUI();
+        setTimeout(resizeCanvas, 40);
+        showToast('Добро пожаловать, Владелец! 👑', 'success');
+        return;
+      }
+
+      const found = findUserByPhone(phone);
+      if (!found) {
+        showAuthError('Аккаунт с таким номером не найден. Перейдите в «Регистрация».');
+        return;
+      }
+
+      if (found.code && code !== found.code) {
+        showAuthError('Неверный код доступа для этого номера.');
+        return;
+      }
+
+      activeUserId = found.id;
+      saveActiveUserId();
+      loginPhoneInput.value = '';
+      loginCodeInput.value = '';
+      currentTab = 'trade';
+      syncAllUI();
+      setTimeout(resizeCanvas, 40);
+      showToast(`Добро пожаловать, ${found.login || found.name}!`, 'success');
+    });
+
+    registerForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      clearAuthError();
+      const login = regLoginInput.value.trim();
+      const phone = normalizePhone(regPhoneInput.value);
+      const code = regCodeInput.value.trim();
+
+      if (!login || login.length < 3) {
+        showAuthError('Введите логин (минимум 3 символа).');
+        return;
+      }
+      if (!phone || phone.length < 8) {
+        showAuthError('Введите корректный номер телефона в формате +993...');
+        return;
+      }
+      if (!code || code.length < 4) {
+        showAuthError('Введите код (минимум 4 символа).');
+        return;
+      }
+      if (phone === OWNER_PHONE) {
+        showAuthError('Номер +99364641001 принадлежит владельцу. Перейдите во вкладку «Вход».');
+        return;
+      }
+      if (findUserByPhone(phone)) {
+        showAuthError('Этот номер уже зарегистрирован. Перейдите во вкладку «Вход».');
+        return;
+      }
+      if (findUserByLogin(login)) {
+        showAuthError('Такой логин уже занят. Выберите другой.');
+        return;
+      }
+
+      const newId = generateRandomUserId();
+      users[newId] = {
+        id: newId,
+        name: login,
+        login,
+        phone,
+        code,
+        avatar: login.charAt(0).toUpperCase(),
+        balance: 0.00,
+        isOwner: false,
+        isCashier: false
+      };
+      saveUsers();
+
+      activeUserId = newId;
+      saveActiveUserId();
+      regLoginInput.value = '';
+      regPhoneInput.value = '';
+      regCodeInput.value = '';
+      currentTab = 'trade';
+      syncAllUI();
+      setTimeout(resizeCanvas, 40);
+      showToast(`Регистрация успешна! Ваш ID: ${newId} (Игрок)`, 'success');
+    });
+
+    // ============================
+    // Control Event Bindings
+    // ============================
+    topupSubmitBtn.addEventListener('click', () => performTopUp(topupUserId.value, topupAmount.value));
+    cashierTopupSubmitBtn.addEventListener('click', () => performTopUp(cashierTopupUserId.value, cashierTopupAmount.value));
+    grantCashierBtn.addEventListener('click', () => setCashierStatus(cashierTargetId.value, true));
+    revokeCashierBtn.addEventListener('click', () => setCashierStatus(cashierTargetId.value, false));
+
+    openWithdrawBtn.addEventListener('click', () => {
+      renderUserWithdrawals();
+      withdrawModal.classList.add('open');
+    });
+    closeWithdrawBtn.addEventListener('click', () => withdrawModal.classList.remove('open'));
+    withdrawModal.addEventListener('click', (e) => {
+      if (e.target === withdrawModal) withdrawModal.classList.remove('open');
+    });
+
+    confirmWithdrawBtn.addEventListener('click', () => {
+      const user = getCurrentUser();
+      if (!user) return;
+      const amount = parseFloat(withdrawAmountInput.value);
+      const note = withdrawNoteInput.value.trim();
+
+      if (!Number.isFinite(amount) || amount < 10) {
+        showToast('Минимальная сумма вывода: 10 TMT.', 'error');
+        return;
+      }
+      if (amount > user.balance) {
+        showToast('Недостаточно средств на балансе.', 'error');
+        return;
+      }
+
+      user.balance = +(user.balance - amount).toFixed(2);
+      saveUsers();
+
+      withdrawRequests.unshift({
+        id: 'REQ-' + Date.now().toString(36).toUpperCase(),
+        userId: user.id,
+        userName: user.login || user.name,
+        amount,
+        note,
+        status: 'pending',
+        timestamp: new Date().toISOString()
+      });
+      saveRequests();
+
+      withdrawNoteInput.value = '';
+      withdrawModal.classList.remove('open');
+      syncAllUI();
+      showToast(`Заявка на вывод ${formatTMT(amount)} TMT создана.`, 'success');
+    });
+
+    openSwitcherBtn.addEventListener('click', () => {
+      renderSwitcher();
+      switcherModal.classList.add('open');
+    });
+    closeSwitcherBtn.addEventListener('click', () => switcherModal.classList.remove('open'));
+    switcherModal.addEventListener('click', (e) => {
+      if (e.target === switcherModal) switcherModal.classList.remove('open');
+    });
+    openLoginFromSwitcherBtn.addEventListener('click', () => {
+      switcherModal.classList.remove('open');
+      showAuthScreen('login');
+    });
+    openRegisterFromSwitcherBtn.addEventListener('click', () => {
+      switcherModal.classList.remove('open');
+      showAuthScreen('register');
+    });
+    logoutBtn.addEventListener('click', () => {
+      activeUserId = null;
+      saveActiveUserId();
+      switcherModal.classList.remove('open');
+      currentTab = 'trade';
+      showAuthScreen('login');
+      showToast('Вы вышли из аккаунта.', 'info');
+    });
+
+    tabTradeBtn.addEventListener('click', () => switchTab('trade'));
+    tabCashierBtn.addEventListener('click', () => switchTab('cashier'));
+    tabAdminBtn.addEventListener('click', () => switchTab('admin'));
+
+    // ============================
+    // Bet Amount Selector (Min 2 TMT)
+    // ============================
+    function applyBetAmount(rawValue, fromPreset = false) {
+      const val = parseFloat(rawValue);
+      if (!Number.isFinite(val) || val < MIN_BET_AMOUNT) {
+        betInputWrap.classList.add('invalid');
+        betHint.classList.add('error');
+        betHint.textContent = `Минимальная сумма ставки — ${MIN_BET_AMOUNT} TMT`;
+        selectedAmount = Number.isFinite(val) ? val : 0;
+        selectedAmountDisplay.textContent = `${Number.isFinite(val) ? val : 0} TMT`;
+        amountButtons.forEach((b) => b.classList.remove('active'));
+        return;
+      }
+
+      const rounded = +val.toFixed(2);
+      selectedAmount = rounded;
+      betInputWrap.classList.remove('invalid');
+      betHint.classList.remove('error');
+      betHint.textContent = `Минимальная сумма ставки: ${MIN_BET_AMOUNT} TMT`;
+      selectedAmountDisplay.textContent = `${rounded} TMT`;
+
+      if (!fromPreset) {
+        customBetInput.value = String(rounded);
+      } else {
+        customBetInput.value = String(rounded);
+      }
+
+      amountButtons.forEach((b) => {
+        b.classList.toggle('active', parseFloat(b.dataset.amount) === rounded);
+      });
+    }
+
+    amountButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        applyBetAmount(btn.dataset.amount, true);
+      });
+    });
+
+    customBetInput.addEventListener('input', () => {
+      const val = parseFloat(customBetInput.value);
+      if (!Number.isFinite(val) || val < MIN_BET_AMOUNT) {
+        betInputWrap.classList.add('invalid');
+        betHint.classList.add('error');
+        betHint.textContent = `Минимальная сумма ставки — ${MIN_BET_AMOUNT} TMT`;
+        selectedAmount = Number.isFinite(val) ? val : 0;
+        selectedAmountDisplay.textContent = `${Number.isFinite(val) ? val : 0} TMT`;
+        amountButtons.forEach((b) => b.classList.remove('active'));
+        return;
+      }
+      selectedAmount = +val.toFixed(2);
+      betInputWrap.classList.remove('invalid');
+      betHint.classList.remove('error');
+      betHint.textContent = `Минимальная сумма ставки: ${MIN_BET_AMOUNT} TMT`;
+      selectedAmountDisplay.textContent = `${selectedAmount} TMT`;
+      amountButtons.forEach((b) => {
+        b.classList.toggle('active', parseFloat(b.dataset.amount) === selectedAmount);
+      });
+    });
+
+    betMinusBtn.addEventListener('click', () => {
+      const current = parseFloat(customBetInput.value) || MIN_BET_AMOUNT;
+      const next = Math.max(MIN_BET_AMOUNT, +(current - 1).toFixed(2));
+      applyBetAmount(next, false);
+    });
+
+    betPlusBtn.addEventListener('click', () => {
+      const current = parseFloat(customBetInput.value) || 0;
+      const next = current < MIN_BET_AMOUNT ? MIN_BET_AMOUNT : +(current + 1).toFixed(2);
+      applyBetAmount(next, false);
+    });
+
+    // ============================
+    // Live Chart
+    // ============================
+    let canvasWidth = 0;
+    let canvasHeight = 0;
+
+    function resizeCanvas() {
+      const rect = chartWrapper.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const dpr = window.devicePixelRatio || 1;
+      canvasWidth = rect.width;
+      canvasHeight = rect.height;
+      canvas.width = canvasWidth * dpr;
+      canvas.height = canvasHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawChart();
+    }
+
+    function drawChart() {
+      if (!canvasWidth || !canvasHeight) return;
+      ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+
+      const padTop = 32;
+      const padBottom = 32;
+      const padLeft = 0;
+      const padRight = 84;
+      const drawW = canvasWidth - padLeft - padRight;
+      const drawH = canvasHeight - padTop - padBottom;
+
+      let minVal = Math.min(...priceHistory);
+      let maxVal = Math.max(...priceHistory);
+      if (activeTrade) {
+        minVal = Math.min(minVal, activeTrade.entryPrice);
+        maxVal = Math.max(maxVal, activeTrade.entryPrice);
+      }
+      const range = Math.max(maxVal - minVal, 1.2);
+      const yMin = minVal - range * 0.22;
+      const yMax = maxVal + range * 0.22;
+
+      const getY = (val) => padTop + drawH - ((val - yMin) / (yMax - yMin)) * drawH;
+      const stepX = drawW / Math.max(priceHistory.length - 1, 1);
+
+      ctx.strokeStyle = 'rgba(59, 130, 246, 0.06)';
+      ctx.lineWidth = 1;
+      for (let i = 1; i <= 4; i++) {
+        const gy = padTop + (drawH / 5) * i;
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(canvasWidth, gy);
+        ctx.stroke();
+      }
+
+      const points = priceHistory.map((val, idx) => ({
+        x: padLeft + idx * stepX,
+        y: getY(val),
+        val
+      }));
+
+      const gradient = ctx.createLinearGradient(0, padTop, 0, canvasHeight);
+      gradient.addColorStop(0, 'rgba(79, 142, 247, 0.32)');
+      gradient.addColorStop(0.75, 'rgba(37, 99, 235, 0.08)');
+      gradient.addColorStop(1, 'rgba(7, 12, 24, 0)');
+
+      ctx.beginPath();
+      ctx.moveTo(points[0].x, canvasHeight);
+      points.forEach((pt) => ctx.lineTo(pt.x, pt.y));
+      ctx.lineTo(points[points.length - 1].x, canvasHeight);
+      ctx.closePath();
+      ctx.fillStyle = gradient;
+      ctx.fill();
+
+      if (activeTrade) {
+        const entryY = getY(activeTrade.entryPrice);
+        ctx.save();
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = activeTrade.direction === 'up' ? '#22c55e' : '#ef4444';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(0, entryY);
+        ctx.lineTo(canvasWidth, entryY);
+        ctx.stroke();
+
+        ctx.fillStyle = activeTrade.direction === 'up' ? '#22c55e' : '#ef4444';
+        ctx.font = '700 11px sans-serif';
+        ctx.fillText(
+          `${activeTrade.direction === 'up' ? '▲' : '▼'} Вход ${activeTrade.entryPrice.toFixed(2)}`,
+          10,
+          entryY - 6
+        );
+        ctx.restore();
+      }
+
+      ctx.save();
+      ctx.beginPath();
+      points.forEach((pt, idx) => {
+        if (idx === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      });
+      ctx.strokeStyle = '#4f8ef7';
+      ctx.lineWidth = 2.6;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.shadowColor = 'rgba(79, 142, 247, 0.85)';
+      ctx.shadowBlur = 10;
+      ctx.stroke();
+      ctx.restore();
+
+      const lastPt = points[points.length - 1];
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = 'rgba(147, 197, 253, 0.35)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(lastPt.x, lastPt.y);
+      ctx.lineTo(canvasWidth - 10, lastPt.y);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(lastPt.x, lastPt.y, 8, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(79, 142, 247, 0.35)';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(lastPt.x, lastPt.y, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.shadowColor = '#ffffff';
+      ctx.shadowBlur = 12;
+      ctx.fill();
+      ctx.restore();
+
+      priceBadge.textContent = currentPrice.toFixed(2);
+      const clampedTop = Math.max(22, Math.min(canvasHeight - 22, lastPt.y));
+      priceBadge.style.top = `${clampedTop}px`;
+    }
+
+    function tickPrice() {
+      const volatility = 0.42;
+      const drift = (Math.random() - 0.485) * volatility;
+      currentPrice = Math.max(995, +(currentPrice + drift).toFixed(2));
+      priceHistory.push(currentPrice);
+      if (priceHistory.length > MAX_POINTS) priceHistory.shift();
+      if (currentTab === 'trade' && getCurrentUser()) drawChart();
+    }
+
+    // ============================
+    // Trading Logic
+    // ============================
+    function placeTrade(direction) {
+      const user = getCurrentUser();
+      if (!user) return;
+      if (activeTrade) {
+        showToast('Дождитесь завершения текущей сделки.', 'info');
+        return;
+      }
+
+      const rawBet = parseFloat(customBetInput.value);
+      if (!Number.isFinite(rawBet) || rawBet < MIN_BET_AMOUNT) {
+        betInputWrap.classList.add('invalid');
+        betHint.classList.add('error');
+        betHint.textContent = `Минимальная сумма ставки — ${MIN_BET_AMOUNT} TMT`;
+        showToast(`Минимальная ставка: ${MIN_BET_AMOUNT} TMT`, 'error');
+        return;
+      }
+
+      selectedAmount = +rawBet.toFixed(2);
+      if (selectedAmount > user.balance) {
+        showToast('Недостаточно средств на балансе.', 'error');
+        return;
+      }
+
+      user.balance = +(user.balance - selectedAmount).toFixed(2);
+      saveUsers();
+      syncAllUI();
+
+      activeTrade = {
+        userId: user.id,
+        direction,
+        entryPrice: currentPrice,
+        amount: selectedAmount,
+        timeLeft: TRADE_DURATION
+      };
+
+      tradeUpBtn.disabled = true;
+      tradeDownBtn.disabled = true;
+
+      timerDot.style.backgroundColor = direction === 'up' ? '#22c55e' : '#ef4444';
+      tradeTimerText.textContent = `${direction === 'up' ? 'ВВЕРХ' : 'ВНИЗ'} · ${activeTrade.timeLeft}s`;
+      tradeTimerPill.classList.add('active');
+
+      showToast(
+        `${direction === 'up' ? '▲ ВВЕРХ' : '▼ ВНИЗ'} ставка открыта: ${formatTMT(selectedAmount)} TMT`,
+        'info'
+      );
+
+      drawChart();
+
+      if (tradeInterval) clearInterval(tradeInterval);
+      tradeInterval = setInterval(() => {
+        if (!activeTrade) return;
+        activeTrade.timeLeft -= 1;
+        if (activeTrade.timeLeft > 0) {
+          tradeTimerText.textContent = `${direction === 'up' ? 'ВВЕРХ' : 'ВНИЗ'} · ${activeTrade.timeLeft}s`;
+        } else {
+          finishTrade();
+        }
+      }, 1000);
+    }
+
+    function finishTrade() {
+      if (tradeInterval) {
+        clearInterval(tradeInterval);
+        tradeInterval = null;
+      }
+      if (!activeTrade) return;
+
+      const { userId, direction, entryPrice, amount } = activeTrade;
+      const targetUser = users[userId] || getCurrentUser();
+      const endPrice = currentPrice;
+      const won =
+        (direction === 'up' && endPrice > entryPrice) ||
+        (direction === 'down' && endPrice < entryPrice);
+
+      if (won && targetUser) {
+        const profit = +(amount * PAYOUT_RATE).toFixed(2);
+        targetUser.balance = +(targetUser.balance + amount + profit).toFixed(2);
+        showToast(`Победа! +${formatTMT(profit)} TMT 🎉`, 'success');
+      } else if (endPrice === entryPrice && targetUser) {
+        targetUser.balance = +(targetUser.balance + amount).toFixed(2);
+        showToast(`Ничья! ${formatTMT(amount)} TMT возвращено.`, 'info');
+      } else {
+        showToast(`Проигрыш: -${formatTMT(amount)} TMT`, 'error');
+      }
+
+      saveUsers();
+      activeTrade = null;
+      tradeTimerPill.classList.remove('active');
+      tradeUpBtn.disabled = false;
+      tradeDownBtn.disabled = false;
+      syncAllUI();
+      drawChart();
+    }
+
+    tradeUpBtn.addEventListener('click', () => placeTrade('up'));
+    tradeDownBtn.addEventListener('click', () => placeTrade('down'));
+
+    // Initialize
+    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('load', () => {
+      syncAllUI();
+      resizeCanvas();
+      setInterval(tickPrice, 700);
+    });
+  </script>
+</body>
+</html>
